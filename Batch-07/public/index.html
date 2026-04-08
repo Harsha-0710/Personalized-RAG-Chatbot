@@ -1,0 +1,534 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<title>RAG Knowledge Assistant</title>
+
+<style>
+
+body{
+font-family: Arial, sans-serif;
+background:#f3f9fb;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.chat-container{
+width:500px;
+height:650px;
+background:white;
+border-radius:10px;
+box-shadow:0 4px 12px rgba(0,0,0,0.15);
+display:flex;
+flex-direction:column;
+}
+
+.header{
+background:#0b3d91;
+color:white;
+padding:15px;
+font-size:20px;
+font-weight:bold;
+text-align:center;
+border-top-left-radius:10px;
+border-top-right-radius:10px;
+}
+
+.chat-box{
+flex:1;
+padding:15px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+.message{
+max-width:75%;
+padding:10px 14px;
+border-radius:12px;
+font-size:14px;
+line-height:1.4;
+}
+
+.user{
+align-self:flex-end;
+background:#0b3d91;
+color:white;
+}
+
+.bot{
+align-self:flex-start;
+background:#e9eef6;
+color:#222;
+}
+
+.input-area{
+display:flex;
+border-top:1px solid #ddd;
+}
+
+.input-area input{
+flex:1;
+padding:12px;
+border:none;
+outline:none;
+font-size:14px;
+}
+
+.input-area button{
+background:#0b3d91;
+color:white;
+border:none;
+padding:0 20px;
+cursor:pointer;
+}
+
+.input-area button:hover{
+background:#082e6d;
+}
+
+.loading{
+font-size:13px;
+color:#666;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="chat-container">
+
+<div class="header">
+RAG Knowledge Assistant
+</div>
+
+<div class="chat-box" id="chatBox">
+</div>
+
+<div class="input-area">
+
+<input id="userInput" placeholder="Ask a question..." />
+
+<button onclick="sendMessage()">Send</button>
+
+</div>
+
+</div>
+
+
+<script>
+
+const API_URL = "https://f0ba-34-148-39-128.ngrok-free.app/query";
+
+
+function addMessage(text, type){
+
+const chatBox = document.getElementById("chatBox");
+
+const msg = document.createElement("div");
+
+msg.classList.add("message");
+
+msg.classList.add(type);
+
+msg.innerText = text;
+
+chatBox.appendChild(msg);
+
+chatBox.scrollTop = chatBox.scrollHeight;
+
+}
+
+
+async function sendMessage(){
+
+const input = document.getElementById("userInput");
+
+const question = input.value.trim();
+
+if(!question) return;
+
+addMessage(question,"user");
+
+input.value="";
+
+const loading = document.createElement("div");
+loading.classList.add("loading");
+loading.innerText="AI is thinking...";
+loading.id="loading";
+
+document.getElementById("chatBox").appendChild(loading);
+
+try{
+
+const response = await fetch(API_URL,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+text:question
+})
+});
+
+const data = await response.json();
+
+document.getElementById("loading").remove();
+
+addMessage(data.answer,"bot");
+
+}catch(err){
+
+document.getElementById("loading").remove();
+
+addMessage("Server error. Please try again.","bot");
+
+}
+
+}
+
+
+document.getElementById("userInput").addEventListener("keypress",function(e){
+
+if(e.key==="Enter"){
+sendMessage();
+}
+
+});
+
+</script>
+
+</body>
+
+</html> -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personalized RAG Chatbot</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #f3f9fb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+      overflow-y: auto;
+    }
+
+    /* MAIN LAYOUT */
+
+    .main-container {
+      width: 100%;
+      max-width: 1200px;
+      min-height: 85vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    /* LEFT INFO PANEL */
+
+    .info-panel {
+      padding: 50px 40px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .info-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #0b3d91;
+      margin-bottom: 20px;
+    }
+
+    .info-text {
+      font-size: 16px;
+      line-height: 1.7;
+      color: #444;
+      max-width: 460px;
+    }
+
+    .feature-list {
+      margin-top: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 15px;
+      color: #333;
+    }
+
+    .feature-list span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* CHAT PANEL */
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #e6e6e6;
+    }
+
+    .header {
+      background: #0b3d91;
+      color: white;
+      padding: 16px;
+      font-size: 18px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .chat-box {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f7f9fc;
+      max-height: calc(85vh - 120px);
+    }
+
+    .chat-box::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-box::-webkit-scrollbar-thumb {
+      background: #d0d7e6;
+      border-radius: 10px;
+    }
+
+    .chat-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      border-radius: 14px;
+    }
+
+    .bot-message {
+      background: white;
+      border: 1px solid #e4e8f1;
+      color: #333;
+    }
+
+    .user-message {
+      background: #0b3d91;
+      color: white;
+      margin-left: auto;
+    }
+
+    .input-area {
+      display: flex;
+      align-items: center;
+      padding: 14px;
+      border-top: 1px solid #e6e6e6;
+      background: white;
+    }
+
+    .input-area input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 30px;
+      border: 1px solid #d8deea;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-area input:focus {
+      border-color: #0b3d91;
+    }
+
+    .input-area button {
+      margin-left: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 24px;
+      background: #0b3d91;
+      color: white;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .input-area button:hover {
+      background: #082e6d;
+    }
+
+    .loading {
+      font-size: 13px;
+      color: #777;
+    }
+
+    /* MOBILE RESPONSIVE */
+
+    @media (max-width:900px) {
+
+      .main-container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .info-panel {
+        padding: 30px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .chat-container {
+        height: 70vh;
+      }
+
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="main-container">
+
+    <!-- LEFT SIDE INFO -->
+
+    <div class="info-panel">
+
+      <div class="info-title">
+        Personalized RAG Chatbot
+      </div>
+
+      <div class="info-text">
+        This Personalized Retrieval-Augmented Generation (RAG) chatbot allows users to interact with knowledge extracted
+        from documents using natural language queries. The system retrieves relevant information from a vector database
+        and generates accurate responses using a large language model.
+      </div>
+
+      <div class="feature-list">
+        <span>📄 Document-based knowledge retrieval</span>
+        <span>🧠 AI-powered answer generation</span>
+        <span>⚡ Fast semantic search using embeddings</span>
+        <span>💬 Interactive conversational interface</span>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE CHAT -->
+
+    <div class="chat-container">
+
+      <div class="header">
+        Intelligent RAG Assistant
+      </div>
+
+      <div class="chat-box" id="chatBox"></div>
+
+      <div class="input-area">
+        <input id="userInput" placeholder="Ask a question from your knowledge base..." />
+        <button onclick="sendMessage()">Send</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    const API_URL = "https://74d0-34-16-183-177.ngrok-free.app/query";
+
+    function addMessage(text, type) {
+
+      const chatBox = document.getElementById("chatBox");
+
+      const row = document.createElement("div");
+      row.className = "chat-row";
+
+      const msg = document.createElement("div");
+      msg.className = "message " + (type === "bot" ? "bot-message" : "user-message");
+      msg.innerText = text;
+
+      row.appendChild(msg);
+
+      chatBox.appendChild(row);
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+    }
+
+    async function sendMessage() {
+
+      const input = document.getElementById("userInput");
+      const question = input.value.trim();
+
+      if (!question) return;
+
+      addMessage(question, "user");
+      input.value = "";
+
+      const loading = document.createElement("div");
+      loading.className = "loading";
+      loading.id = "loading";
+      loading.innerText = "AI is thinking...";
+
+      document.getElementById("chatBox").appendChild(loading);
+
+      try {
+
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: question })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("loading").remove();
+
+        const answer = data.answer || data.response || "No answer found";
+        addMessage(answer, "bot");
+
+      } catch (err) {
+
+        document.getElementById("loading").remove();
+        addMessage("Server error. Please try again.", "bot");
+
+      }
+
+    }
+
+    document.getElementById("userInput").addEventListener("keypress", function (e) {
+      if (e.key === "Enter") sendMessage();
+    });
+
+  </script>
+
+</body>
+
+</html>
